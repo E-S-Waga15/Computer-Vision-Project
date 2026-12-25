@@ -1,0 +1,6 @@
+# اختياري فقط
+# PyMuPDF: لتوليد التقارير القديمة بـ old_draft/report.py
+# arabic-reshaper + python-bidi: لوصل الحروف العربية بشريط الحالة (B1) إن لم يدعم Pillow محرك raqm
+PyMuPDF>=1.24
+arabic-reshaper
+python-bidi

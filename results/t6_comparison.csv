@@ -1,0 +1,9 @@
+module,scratch_ms,opencv_ms,slowdown,max_diff
+NCC 200x200 / 40x40,1.249,0.378,3.3,0.0008788708369718498
+Inverse warp (bilinear) 500x500,17.604,0.445,39.5,0.009
+Erosion 500x500,0.075,0.029,2.5,0.0
+Dilation 500x500,0.074,0.029,2.5,0.0
+Opening 500x500,0.139,0.052,2.7,0.0
+Closing 500x500,0.14,0.052,2.7,0.0
+Connected components 150x150,1.797,0.013,141.4,0
+Homography DLT+RANSAC (60 pts),2.226,0.138,16.1,1.4136297998845748e-06
