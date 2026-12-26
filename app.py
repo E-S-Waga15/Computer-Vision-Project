@@ -82,7 +82,7 @@ QPushButton#back {{ background:transparent; border:none; color:{MUTED}; padding:
 QPushButton#back:hover {{ color:{TEXT}; }}
 QComboBox {{ background:{PANEL2}; border:1px solid {LINE}; border-radius:7px; padding:7px 10px; }}
 QComboBox QAbstractItemView {{ background:{PANEL2}; selection-background-color:#27406B; border:1px solid {LINE}; }}
-QCheckBox {{ spacing:8px; }}
+QCheckBox {{ background:transparent; spacing:8px; }}
 QCheckBox::indicator {{ width:16px; height:16px; border-radius:4px; border:1px solid {LINE}; background:{PANEL2}; }}
 QCheckBox::indicator:checked {{ background:{ACCENT}; border-color:{ACCENT}; }}
 QListWidget {{ background:{PANEL}; border:none; outline:0; }}
