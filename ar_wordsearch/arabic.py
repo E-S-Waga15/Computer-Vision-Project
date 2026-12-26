@@ -130,6 +130,7 @@ def bank():
 def read_ar(mask):
     r, c = np.array(mask.shape) // CELL
     cells = mask.reshape(r, CELL, c, CELL).transpose(0, 2, 1, 3)
+    # Trim two pixels from each edge to keep grid lines out of the glyph mask.
     items = [parts(a[2:-2, 2:-2]) for row in cells for a in row]
     vectors, widths, dots = map(np.float32, zip(*items))
     ref, ratios, marks, starts = bank()
