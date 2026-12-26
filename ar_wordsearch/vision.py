@@ -282,6 +282,7 @@ def read(mask, aspect=True):
     vf, _ = zip(*(glyph_fit(c) for c in crops))
     bank_s, width_s, bank_f, width_f = templates()
     ratios = np.float32(ratios)[:, None]
+    # Compare each cell with A-Z templates using both stretched and aspect-preserving glyphs.
     sim_s = cv.gemm(np.float32(vs), bank_s, 1.0, None, 0.0, flags=cv.GEMM_2_T)
     sim_f = cv.gemm(np.float32(vf), bank_f, 1.0, None, 0.0, flags=cv.GEMM_2_T)
     if aspect:
