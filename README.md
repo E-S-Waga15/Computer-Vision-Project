@@ -213,5 +213,5 @@ This project currently does not define a license. Add one if you plan to share o
 ---
 
 <p align="center">
-  <strong>Forwarded by Esmail AL-Wagha &amp; CodeMasters</strong>
+  <strong>Powered by Esmail AL-Wagha &amp; CodeMasters</strong>
 </p>
