@@ -21,11 +21,6 @@
   <em>Point a camera at a printed word-search sheet and watch the solver read the grid, find the words, and draw a colored line over each one — glued to the paper as it moves.</em>
 </p>
 
-<p align="center">
-  مشروع مقرر الرؤية الحاسوبية — جامعة دمشق، كلية الهندسة المعلوماتية، قسم الذكاء الصنعي.
-  الدليل الكامل بالعربية: <a href="docs/GUIDE_AR.md">docs/GUIDE_AR.md</a>
-</p>
-
 ---
 
 ## Overview
@@ -129,7 +124,6 @@ Computer-Vision-Project/
 │   └── test_all.cmd              # Unit tests + T6 comparison
 ├── assets/                       # README screenshots (app home, live tracking)
 ├── docs/
-│   ├── GUIDE_AR.md               # Full Arabic run/repair guide
 │   └── AI_LOG.md                 # AI-assistance log for the course
 ├── examples/                     # Example puzzle images + ground truth
 ├── arabic/                       # B1 Arabic demo sheet + words
@@ -210,9 +204,14 @@ Unlike OCR-based solvers, every stage here is **classical and inspectable**: fra
 
 ## Documentation
 
-- [docs/GUIDE_AR.md](docs/GUIDE_AR.md) — full Arabic guide: setup, requirements checklist, fixes, live testing, and report plan.
 - [docs/AI_LOG.md](docs/AI_LOG.md) — AI-assistance log required by the course.
 
 ## License
 
 This project currently does not define a license. Add one if you plan to share or distribute the repository publicly.
+
+---
+
+<p align="center">
+  <strong>Forwarded by Esmail AL-Wagha &amp; CodeMasters</strong>
+</p>
