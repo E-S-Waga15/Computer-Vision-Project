@@ -20,7 +20,7 @@ import numpy as np
 from PySide6.QtCore import QPointF, QRectF, Qt, QThread, QTimer, Signal
 from PySide6.QtGui import (QBrush, QColor, QFont, QFontMetrics, QIcon, QImage, QKeySequence, QLinearGradient,
                            QPainter, QPainterPath, QPen, QPixmap, QPolygonF, QShortcut)
-from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout,
+from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout,
                                QInputDialog, QLabel, QListWidget, QListWidgetItem, QMainWindow, QProgressBar,
                                QPushButton, QSizePolicy, QStackedWidget, QVBoxLayout, QWidget)
 
@@ -87,6 +87,11 @@ QCheckBox::indicator {{ width:16px; height:16px; border-radius:4px; border:1px s
 QCheckBox::indicator:checked {{ background:{ACCENT}; border-color:{ACCENT}; }}
 QListWidget {{ background:{PANEL}; border:none; outline:0; }}
 QListWidget::item {{ padding:4px 6px; border-radius:5px; }}
+QListWidget QScrollBar:vertical {{ background:transparent; width:8px; margin:2px 0 2px 2px; border:none; }}
+QListWidget QScrollBar::handle:vertical {{ background:{LINE}; border-radius:4px; min-height:32px; }}
+QListWidget QScrollBar::handle:vertical:hover {{ background:#33466B; }}
+QListWidget QScrollBar::add-line:vertical, QListWidget QScrollBar::sub-line:vertical {{ height:0; border:none; background:transparent; }}
+QListWidget QScrollBar::add-page:vertical, QListWidget QScrollBar::sub-page:vertical {{ background:transparent; }}
 QProgressBar {{ background:{PANEL2}; border:none; border-radius:3px; max-height:6px; }}
 QProgressBar::chunk {{ background:{ACCENT}; border-radius:3px; }}
 QToolTip {{ background:{PANEL2}; color:{TEXT}; border:1px solid {LINE}; }}
@@ -765,6 +770,10 @@ class WorkPage(QWidget):
         self.word_list = QListWidget()
         self.word_list.setMinimumHeight(150)
         self.word_list.setFocusPolicy(Qt.NoFocus)
+        self.word_list.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.word_list.setVerticalScrollMode(QAbstractItemView.ScrollPerPixel)
+        self.word_list.setUniformItemSizes(True)
+        self.word_list.setSelectionMode(QAbstractItemView.NoSelection)
         wl.addWidget(self.word_list, 1)
         self.free = QCheckBox("Free-path words (Wasla / B2)")
         wl.addWidget(self.free)
