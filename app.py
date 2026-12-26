@@ -68,6 +68,7 @@ STYLE = f"""
 QMainWindow, QWidget {{ background:{BG}; color:{TEXT}; font-family:'Segoe UI','Inter','Arial'; font-size:13px; }}
 QLabel {{ background:transparent; }}
 QFrame#card {{ background:{PANEL}; border:1px solid {LINE}; border-radius:10px; }}
+QFrame#subcard {{ background:{PANEL2}; border:1px solid {LINE}; border-radius:8px; }}
 QLabel#cardtitle {{ color:{MUTED}; font-size:11px; font-weight:600; letter-spacing:1px; }}
 QPushButton {{ background:{PANEL2}; border:1px solid {LINE}; border-radius:7px; padding:8px 14px; color:{TEXT}; }}
 QPushButton:hover {{ border-color:{ACCENT}; background:#1E2C49; }}
@@ -85,7 +86,7 @@ QComboBox QAbstractItemView {{ background:{PANEL2}; selection-background-color:#
 QCheckBox {{ background:transparent; spacing:8px; }}
 QCheckBox::indicator {{ width:16px; height:16px; border-radius:4px; border:1px solid {LINE}; background:{PANEL2}; }}
 QCheckBox::indicator:checked {{ background:{ACCENT}; border-color:{ACCENT}; }}
-QListWidget {{ background:{PANEL}; border:none; outline:0; }}
+QListWidget {{ background:{PANEL2}; border:none; outline:0; }}
 QListWidget::item {{ padding:4px 6px; border-radius:5px; }}
 QListWidget QScrollBar:vertical {{ background:transparent; width:8px; margin:2px 0 2px 2px; border:none; }}
 QListWidget QScrollBar::handle:vertical {{ background:{LINE}; border-radius:4px; min-height:32px; }}
@@ -767,17 +768,30 @@ class WorkPage(QWidget):
         self.words_label = QLabel("")
         self.words_label.setStyleSheet(f"color:{MUTED}")
         wl.addWidget(self.words_label)
+        words_box = QFrame()
+        words_box.setObjectName("subcard")
+        words_layout = QVBoxLayout(words_box)
+        words_layout.setContentsMargins(6, 6, 6, 6)
+        words_layout.setSpacing(0)
         self.word_list = QListWidget()
-        self.word_list.setMinimumHeight(150)
+        self.word_list.setMinimumHeight(60)
         self.word_list.setFocusPolicy(Qt.NoFocus)
         self.word_list.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.word_list.setVerticalScrollMode(QAbstractItemView.ScrollPerPixel)
         self.word_list.setUniformItemSizes(True)
         self.word_list.setSelectionMode(QAbstractItemView.NoSelection)
         self.word_list.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Ignored)
-        wl.addWidget(self.word_list, 1)
+        words_layout.addWidget(self.word_list)
+        wl.addWidget(words_box, 1)
+        free_box = QFrame()
+        free_box.setObjectName("subcard")
+        free_layout = QVBoxLayout(free_box)
+        free_layout.setContentsMargins(10, 8, 10, 8)
+        free_layout.setSpacing(0)
         self.free = QCheckBox("Free-path words (Wasla / B2)")
-        wl.addWidget(self.free)
+        self.free.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        free_layout.addWidget(self.free)
+        wl.addWidget(free_box, 0)
         box.addWidget(Card("Words", wl), 1)
 
         ctl = QGridLayout()

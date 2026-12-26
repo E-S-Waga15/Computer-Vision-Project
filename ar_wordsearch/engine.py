@@ -95,8 +95,14 @@ class Engine:
         self.error = 0.0
         self.reference = None
         self.canvas = None
-        if background and not arabic:
-            READER.submit(templates)           # تسخين القوالب قبل ظهور الورقة
+        if background:
+            READER.submit(self.reader.__globals__.get("bank", templates))
+
+    def solve_words(self, scores):
+        # درجات العربية أقل بطبيعتها (نقاط وأجسام متشابهة): بحث مرن أوسع قليلاً
+        if self.arabic:
+            return solve(scores, self.words, min_score=0.52, max_gap=0.10, extra_sub=1)
+        return solve(scores, self.words)
 
     # ------------------------------------------------------------------
     # التتبع: Lucas-Kanade + RANSAC
@@ -174,7 +180,7 @@ class Engine:
             scores = np.mean(votes, axis=0)
             grid = matrix(scores)
             matches = (
-                free_paths(grid, self.words) if self.free else solve(scores, self.words)
+                free_paths(grid, self.words) if self.free else self.solve_words(scores)
             )
             rank = (sum(map(bool, matches.values())), scores.max(2).mean())
             options.append((rank, k, scores, matches))
@@ -202,7 +208,7 @@ class Engine:
             self.matches = (
                 free_paths(matrix(self.scores), self.words)
                 if self.free
-                else solve(self.scores, self.words)
+                else self.solve_words(self.scores)
             )
             self.draw()
             return
@@ -217,7 +223,7 @@ class Engine:
         """اتجاه واحد يطابق 3 كلمات على الأقل ويتفوق بكلمتين: لا داعي لانتظار قراءات أخرى."""
         if self.free:
             return False
-        found = sorted(sum(map(bool, solve(s, self.words).values())) for s in turns)
+        found = sorted(sum(map(bool, self.solve_words(s).values())) for s in turns)
         return found[-1] >= 3 and found[-1] >= found[-2] + 2
 
     def realign(self, gray):
@@ -297,7 +303,7 @@ class Engine:
         if self.state not in ("SEARCH", "LOST"):
             self.collect()
             if (
-                self.state == "TRACK" and not self.arabic and self.age % 10 == 0
+                self.state == "TRACK" and self.age % 10 == 0
                 and self.hidden is not None and not self.hidden.any()
             ):
                 self.realign(gray)
@@ -308,7 +314,7 @@ class Engine:
         patch, self.H = warp(gray, self.q, self.r, self.c)
         was_track = self.state == "TRACK"
         mask = ink(patch)
-        mask_o = None if (self.arabic or was_track) else ink_otsu(patch)
+        mask_o = None if was_track else ink_otsu(patch)
         self.hint = ""
         if self.state != "TRACK":
             self.wait += 1
@@ -321,14 +327,14 @@ class Engine:
                 limit = SHARP_MIN if self.wait < SHARP_PATIENCE else SHARP_RELAXED
                 if still or (sharp > limit and balanced):
                     self.state = "READ"
-                    if not self.arabic and not self.history and self.pending is None:
+                    if not self.history and self.pending is None:
                         aligned = align(gray, self.q, self.r, self.c)
                         if aligned is not None:
                             self.q, self.raw = aligned, aligned.copy()
                             self.refresh(gray)
                             patch, self.H = warp(gray, self.q, self.r, self.c)
                             mask = ink(patch)
-                            mask_o = None if self.arabic else ink_otsu(patch)
+                            mask_o = ink_otsu(patch)
                     if self.background and not still:
                         if self.pending is None:
                             self.pending = (
@@ -361,14 +367,11 @@ class Engine:
                 and self.hidden is not None and not self.hidden.any()
                 and cv.Laplacian(patch, cv.CV_32F).var() > SHARP_MIN
             ):
-                if self.arabic:
-                    self.pending = (READER.submit(self.reader, mask.copy()), None, None)
-                else:
-                    self.pending = (
-                        READER.submit(self.read_both, mask.copy(), ink_otsu(patch)),
-                        None,
-                        None,
-                    )
+                self.pending = (
+                    READER.submit(self.read_both, mask.copy(), ink_otsu(patch)),
+                    None,
+                    None,
+                )
         self.inverse = np.linalg.inv(self.H)
         d = perf_counter()
         if self.state == "TRACK":

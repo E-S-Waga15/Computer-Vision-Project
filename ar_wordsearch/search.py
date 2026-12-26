@@ -47,7 +47,7 @@ def cell_map(scores, inverse):
         )
 
 
-def solve(scores, words):
+def solve(scores, words, min_score=0.68, max_gap=0.055, extra_sub=0):
     """يبحث عن كل كلمة بثمانية اتجاهات. يعيد {كلمة: [مسارات]}، قائمة فارغة = غير موجودة.
 
     1) بحث مطابق (Exact) أولاً.
@@ -74,9 +74,9 @@ def solve(scores, words):
                     s = scores[a, b]
                     target = s[alphabet(s).index(char)]
                     if (
-                        len(changes) >= (2 if n >= 6 else 1)   # حد الاستبدالات
-                        or target < 0.68                       # ثقة الحرف المطلوب ضعيفة
-                        or s.max() - target > 0.055            # بعيد عن الأفضل
+                        len(changes) >= (2 if n >= 6 else 1) + extra_sub  # حد الاستبدالات
+                        or target < min_score                  # ثقة الحرف المطلوب ضعيفة
+                        or s.max() - target > max_gap          # بعيد عن الأفضل
                         or (s > target).sum() >= 3             # ليس ضمن أفضل اثنين
                     ):
                         break

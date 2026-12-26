@@ -2,7 +2,7 @@ from functools import lru_cache
 import cv2 as cv
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-from .vision import glyph, binary, CELL, FONT_DIR
+from .vision import glyph, glyph_fit, binary, CELL, FONT_DIR
 
 AR = "ابتثجحخدذرزسشصضطظعغفقكلمنهوي"
 
@@ -10,8 +10,9 @@ AR = "ابتثجحخدذرزسشصضطظعغفقكلمنهوي"
 def parts(mask):
     n, labels, stats, centers = cv.connectedComponentsWithStats(mask)
     body, ratio = glyph(mask)
+    fit, _ = glyph_fit(mask)
     full = cv.resize(mask, (24, 24), interpolation=cv.INTER_AREA).astype("f").ravel()
-    vector = np.r_[body * 0.7, full / max(1, np.linalg.norm(full)) * 0.714]
+    vector = np.r_[body * 0.55, fit * 0.55, full / max(1, np.linalg.norm(full)) * 0.63]
     dots = 0
     if n > 1:
         k = 1 + stats[1:, 4].argmax()
@@ -26,11 +27,18 @@ def parts(mask):
 
 def arabic_font(name, size):
     """يحمّل خطاً يدعم العربية: خط ويندوز (arial/tahoma) إن وُجد، وإلا DejaVu المرفق."""
-    try:
-        return ImageFont.truetype(name + ".ttf", size)
-    except OSError:
-        bundled = "DejaVuSans-Bold.ttf" if name.endswith("bd") else "DejaVuSans.ttf"
-        return ImageFont.truetype(str(FONT_DIR / bundled), size)
+    from pathlib import Path
+
+    candidates = [name + ".ttf", name]
+    for folder in ["/usr/share/fonts", "C:/Windows/Fonts"]:
+        candidates += [str(p) for p in Path(folder).rglob(name + ".ttf")]
+    for candidate in candidates:
+        try:
+            return ImageFont.truetype(candidate, size)
+        except OSError:
+            continue
+    bundled = "DejaVuSans-Bold.ttf" if name.endswith("bd") else "DejaVuSans.ttf"
+    return ImageFont.truetype(str(FONT_DIR / bundled), size)
 
 
 def shape(text):
@@ -64,7 +72,8 @@ def render(ch, font, size=40):
 def bank():
     refs = []
     for dx in [0, 0.5]:
-        for f in ["arial", "tahoma", "arialbd", "tahomabd"]:
+        for f in ["arial", "tahoma", "arialbd", "tahomabd",
+                      "NotoNaskhArabic-Regular", "NotoSansArabic-Regular"]:
             for ch in AR:
                 a = cv.warpAffine(
                     render(ch, f), np.float32([[1, 0, dx], [0, 1, dx]]), (40, 40)
@@ -80,7 +89,7 @@ def read_ar(mask):
     vectors, widths, dots = map(np.float32, zip(*items))
     ref, ratios, counts = bank()
     body = vectors @ ref.T - 0.05 * np.abs(widths[:, None] - ratios)
-    score = body - 0.09 * np.minimum(2, np.abs(dots[:, None] - counts))
+    score = body - 0.14 * np.minimum(2, np.abs(dots[:, None] - counts))
     return score.reshape(r, c, -1, len(AR)).max(2)
 
 
