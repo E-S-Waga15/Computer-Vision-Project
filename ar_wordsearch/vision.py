@@ -37,6 +37,7 @@ ASPECT_STRETCH = 0.28
 ASPECT_FIT = 0.10
 
 
+
 # ----------------------------------------------------------------------------
 # 1) هندسة: الزوايا، الـ Warp، والـ Threshold
 # ----------------------------------------------------------------------------
@@ -81,7 +82,27 @@ def period(profile):
     )
 
 
-def detect(gray):
+def _inner(mask):
+    """يقص شريط الإطار الأسود: الصفوف/الأعمدة التي معظمها حبر من كل جهة هي الإطار."""
+    h, w = mask.shape
+    fr = (mask > 0).mean(1)
+    fc = (mask > 0).mean(0)
+    top = 0
+    while top < h // 3 and fr[top] > 0.5:
+        top += 1
+    bot = h
+    while bot > 2 * h // 3 and fr[bot - 1] > 0.5:
+        bot -= 1
+    left = 0
+    while left < w // 3 and fc[left] > 0.5:
+        left += 1
+    right = w
+    while right > 2 * w // 3 and fc[right - 1] > 0.5:
+        right -= 1
+    return mask[top:bot, left:right]
+
+
+def detect(gray, hard=False):
     """يبحث عن إطار الشبكة. يعيد (quad, rows, cols) أو None إذا لا توجد شبكة.
 
     الخطوات:
@@ -90,33 +111,47 @@ def detect(gray):
       * حافة الورقة أيضاً رباعي، لذلك نختار المرشح الذي فيه صفوف وأعمدة
         منتظمة من الحبر وليس الأكبر مساحة.
       * نحسّن الزوايا بدقة Sub-pixel بـ cornerSubPix.
+
+    hard=True: محاولة أقوى للصور الصعبة (إضاءة ضعيفة/ضجيج/خلايا صغيرة):
+    CLAHE يرفع التباين، تنعيم يزيل الضجيج، تكبير 1.5x يفصل الحروف،
+    ثم نقص شريط الإطار قبل تقدير عدد الصفوف والأعمدة.
     """
+    up = 1.5 if hard else 1.0
+    if hard:
+        gray = cv.createCLAHE(2.0, (8, 8)).apply(gray)
+        gray = cv.GaussianBlur(gray, (0, 0), 1.0)
+        gray = cv.resize(gray, None, fx=up, fy=up, interpolation=cv.INTER_CUBIC)
     scale = min(1.0, 850 / max(gray.shape))
     small = cv.resize(gray, None, fx=scale, fy=scale, interpolation=cv.INTER_AREA)
     contours = cv.findContours(binary(small), cv.RETR_LIST, cv.CHAIN_APPROX_SIMPLE)[0]
-    best, result = 0.32, None
+    best, result = 0.20, None
     for contour in sorted(contours, key=cv.contourArea, reverse=True):
         if cv.contourArea(contour) < small.size * 0.012:
             break                                    # الباقي أصغر من أن يكون شبكة
         q = cv.approxPolyDP(contour, 0.018 * cv.arcLength(contour, True), True)
         if len(q) != 4 or not cv.isContourConvex(q):
             continue
-        q = q.reshape(4, 2).astype("f") / scale
+        q = q.reshape(4, 2).astype("f") / scale      # إحداثيات gray (المكبّرة إن hard)
         if cv.contourArea(q, oriented=True) < 0:     # اتجاه ثابت للزوايا
             q = q[::-1].copy()
         q = np.roll(q, -q.sum(1).argmin(), axis=0)   # أول زاوية = أعلى يسار
         cv.cornerSubPix(gray, q, (3, 3), (-1, -1), (3, 20, 0.03))
         # نصحح المرشح مؤقتاً على مربع 10x10 ونحسب دورية الحبر على المحورين
         mask = binary(warp(gray, q, 10, 10)[0])
-        mask[:11] = mask[-11:] = 0                   # نستبعد الإطار الأسود نفسه
-        mask[:, :11] = mask[:, -11:] = 0
+        if hard:
+            mask = _inner(mask)
+            if mask.shape[0] < 80 or mask.shape[1] < 80:
+                continue
+        else:
+            mask[:11] = mask[-11:] = 0               # نستبعد الإطار الأسود نفسه
+            mask[:, :11] = mask[:, -11:] = 0
         sy, r = period(mask.sum(1))
         sx, c = period(mask.sum(0))
         cells = cv.resize(mask, (c, r), interpolation=cv.INTER_AREA)
         coverage = np.mean((cells > 6) & (cells < 120))   # نسبة الخلايا فيها حبر معقول
         score = min(sy, sx) * coverage
         if coverage > 0.72 and score > best:
-            best, result = score, (q, r, c)
+            best, result = score, (q / up, r, c)     # نرجع الإحداثيات للصورة الأصلية
     return result
 
 

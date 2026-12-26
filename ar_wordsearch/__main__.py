@@ -57,6 +57,20 @@ def load_words(path, letters=ABC):
 # ----------------------------------------------------------------------------
 # الكاميرا والمصادر
 # ----------------------------------------------------------------------------
+def configure_camera(cap, width, height):
+    """إعدادات الكاميرا الحية: MJPG (أسرع وأخف)، دقة 1280x720، Buffer=1، وقفل الفوكس/التعريض.
+
+    قفل الفوكس والتعريض يمنعان "صيد التركيز" وتغيّر الإضاءة المفاجئ أثناء القراءة.
+    بعض الكاميرات لا تدعم هذه الخصائص، لذلك نتجاهل الفشل بهدوء.
+    """
+    cap.set(cv.CAP_PROP_FOURCC, cv.VideoWriter_fourcc(*"MJPG"))
+    cap.set(cv.CAP_PROP_FRAME_WIDTH, width)
+    cap.set(cv.CAP_PROP_FRAME_HEIGHT, height)
+    cap.set(cv.CAP_PROP_BUFFERSIZE, 1)
+    cap.set(cv.CAP_PROP_AUTOFOCUS, 0)          # قفل الفوكس (إن كان مدعوماً)
+    cap.set(cv.CAP_PROP_AUTO_EXPOSURE, 0.25)   # تعريض يدوي (قيمة DirectShow/MSMF الشائعة)
+
+
 def probe_camera(index, backend, width, height, timeout=10):
     """يحاول فتح كاميرا ويقرأ إطاراً حقيقياً (غير أسود). يعيد (cap, frame) أو None.
 
@@ -68,8 +82,7 @@ def probe_camera(index, backend, width, height, timeout=10):
         cap = cv.VideoCapture(index, backend)
         try:
             if cap.isOpened():
-                cap.set(cv.CAP_PROP_FRAME_WIDTH, width)     # نطلب 1280x720
-                cap.set(cv.CAP_PROP_FRAME_HEIGHT, height)
+                configure_camera(cap, width, height)
                 for _ in range(8):
                     ok, frame = cap.read()
                     if not ok and backend == cv.CAP_MSMF:
@@ -129,6 +142,43 @@ def list_cameras(width, height, limit=5):
             print(f"camera {index}: not available")
 
 
+class LatestFrame:
+    """يقرأ الكاميرا بخيط مستقل ويعطي أحدث إطار دائماً (لا تأخير من الـ Buffer)."""
+
+    def __init__(self, capture):
+        self.cap = capture
+        self.ready = threading.Condition()
+        self.frame, self.seq, self.used, self.running = None, 0, 0, True
+        self.thread = threading.Thread(target=self._run, daemon=True)
+        self.thread.start()
+
+    def _run(self):
+        while self.running:
+            ok, frame = self.cap.read()
+            if not ok:
+                sleep(0.03)
+                continue
+            with self.ready:
+                self.frame, self.seq = frame, self.seq + 1
+                self.ready.notify()
+
+    def read(self):
+        with self.ready:
+            if not self.ready.wait_for(lambda: self.seq != self.used, 1.0):
+                return False, None
+            self.used = self.seq
+            return True, self.frame
+
+    def get(self, prop):
+        return self.cap.get(prop)
+
+    def release(self):
+        self.running = False
+        self.thread.join(2)
+        if not self.thread.is_alive():
+            self.cap.release()
+
+
 class Source:
     """مصدر موحّد: كاميرا أو فيديو أو صورة أو مجلد صور (واجهة واحدة للجميع).
 
@@ -136,10 +186,18 @@ class Source:
     """
 
     def __init__(self, source, width=1280, height=720):
-        p = Path(source)
-        self.live = source.isdigit()
+        self.sim = None
         self.capture = None
         self.first = None
+        if source.startswith("sim:"):
+            # كاميرا وهمية للتجربة بدون ورقة/كاميرا: sim:handheld أو sim:turn:seed=3
+            from livesim import SimSource
+
+            self.sim = SimSource(source)
+            self.live, self.still = False, False
+            return
+        p = Path(source)
+        self.live = source.isdigit()
         self.still = p.is_dir() or p.suffix.lower() in IMAGE_TYPES
         if self.still:
             self.files = (
@@ -158,11 +216,14 @@ class Source:
             if not self.capture.isOpened():
                 raise SystemExit("Cannot open source: " + source)
             if self.live:
-                self.capture.set(cv.CAP_PROP_FRAME_WIDTH, width)
-                self.capture.set(cv.CAP_PROP_FRAME_HEIGHT, height)
+                configure_camera(self.capture, width, height)
+        if self.live and self.capture is not None:
+            self.capture = LatestFrame(self.capture)
 
     def __iter__(self):
-        if self.still:
+        if self.sim:
+            yield from self.sim
+        elif self.still:
             for file in self.files:
                 # imdecode + fromfile يقرأ حتى المسارات التي فيها حروف عربية
                 frame = cv.imdecode(np.fromfile(file, dtype=np.uint8), cv.IMREAD_COLOR)
@@ -308,8 +369,11 @@ def main():
         print("Note: more than 10 words; colours will repeat.", flush=True)
     args.out.mkdir(exist_ok=True, parents=True)
     src = Source(args.source, args.width, args.height)
+    if src.sim:
+        words = src.sim.words
+        print("Virtual camera words: " + " ".join(words), flush=True)
     writer = None
-    engine = Engine(words, args.free, args.arabic)
+    engine = Engine(words, args.free, args.arabic, background=src.live)
     durations = deque(maxlen=60)               # آخر 60 زمن معالجة لحساب الـ FPS الوسيط
     start = perf_counter()
     if not args.headless:
@@ -317,13 +381,15 @@ def main():
         cv.resizeWindow("Word Search", 1100, 760)
     record_path = args.record
     if record_path is None and not src.live and not src.still:
-        record_path = args.out / (Path(args.source).stem + "_solved.mp4")
+        record_path = args.out / (Path(args.source.replace(":", "_")).stem + "_solved.mp4")
     try:
         for name, frame in src:
             if args.mirror:
                 frame = cv.flip(frame, 1)       # لكاميرات الويب التي تعكس الصورة
             out = engine.process(frame, src.still)
-            durations.append(perf_counter() - start)
+            now = perf_counter()
+            durations.append(now - start)       # زمن الإطار الكامل (مع imshow وwaitKey)
+            start = now
             fps = 1 / np.median(durations)
             view = display(out.copy(), engine, fps, args.debug)
             if record_path is not None and not src.still:
@@ -359,7 +425,7 @@ def main():
                         args.debug = not args.debug
                         view = display(out.copy(), engine, fps, args.debug)
                     elif key == ord("r"):
-                        engine = Engine(words, args.free, args.arabic)      # Reset
+                        engine = Engine(words, args.free, args.arabic, background=src.live)  # Reset
                         break
                     elif key == ord("n") and args.free and engine.state == "TRACK":
                         engine.index += 1                                   # المسار التالي
@@ -370,7 +436,8 @@ def main():
                         paused = not paused
                     if not paused or key == 13:
                         break
-            start = perf_counter()
+            if src.still:
+                start = perf_counter()
         if not durations:
             raise SystemExit("No readable frames.")
         if not src.still and not src.live:

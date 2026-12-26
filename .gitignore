@@ -20,3 +20,8 @@ Thumbs.db
 
 # Outputs / generated
 *.log
+
+# temporary experiments
+/_*
+/diag.py
+results/app/

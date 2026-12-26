@@ -7,13 +7,15 @@
 (3 قراءات نصوّت عليها). TRACK = نتابعها بنقاط ملونة دون إعادة القراءة. LOST = ضاعت.
 """
 
+from concurrent.futures import ThreadPoolExecutor
 from itertools import cycle
 from time import perf_counter
 
 import cv2 as cv
 import numpy as np
 
-from .vision import binary, corners, detect, warp, read, matrix, CELL
+from .refine import align
+from .vision import binary, corners, detect, warp, read, matrix, templates, CELL
 from .search import solve, free_paths, cell_map
 
 # ألوان الكلمات (BGR). إذا زادت الكلمات عن 10 تُعاد الألوان.
@@ -36,6 +38,29 @@ SHARP_MIN = 65
 # ونطلب 3 قراءات للتصويت، بدل أن يبقى عالقاً بلا قراءة.
 SHARP_PATIENCE = 75
 SHARP_RELAXED = 40
+NOISE_LIMIT = 3                # فوقه ننعّم قبل Threshold (الصور النظيفة تبقى كما هي)
+MAX_VOTES = 7                  # قراءات إضافية بعد القفل لتحسين الدقة
+# خيط واحد للقراءة: العرض والتتبع لا يتجمدان أثناء Template Matching.
+READER = ThreadPoolExecutor(max_workers=1, thread_name_prefix="reader")
+
+
+def smooth(mask):
+    """قناع الحبر بعد تنعيم: لمقارنة التغيّر (يد/ورقة جديدة) دون أن يخدعنا الضجيج."""
+    return cv.GaussianBlur(mask, (0, 0), 1.7)
+
+
+def ink(patch):
+    """قناع الحبر للقراءة (Adaptive): يتحمل الظل وعدم تجانس الإضاءة."""
+    if np.median(cv.absdiff(patch, cv.medianBlur(patch, 3))[::3, ::3]) > NOISE_LIMIT:
+        patch = cv.GaussianBlur(patch, (0, 0), 0.8)
+    return binary(patch)
+
+
+def ink_otsu(patch):
+    """قناع الحبر بعتبة Otsu بعد تنعيم خفيف: أفضل للرقع المبلورة/الصغيرة."""
+    return cv.threshold(
+        cv.GaussianBlur(patch, (0, 0), 0.8), 0, 255, cv.THRESH_BINARY_INV | cv.THRESH_OTSU
+    )[1]
 
 
 def project(points, H):
@@ -48,8 +73,13 @@ def project(points, H):
 class Engine:
     """يعالج إطاراً بعد إطار: كشف، قراءة، تتبع، ورسم الخطوط على الورقة."""
 
-    def __init__(self, words, free=False, arabic=False):
+    def __init__(self, words, free=False, arabic=False, background=False):
         self.words, self.free = words, free
+        self.background = background   # True للكاميرا الحية؛ False = قراءة فورية (صور/اختبارات)
+        self.pending = None            # (Future، صورة القناع، صورة الورقة)
+        self.votes = []
+        self.hidden = None
+        self.drift = 0.0
         self.arabic = arabic
         self.reader = read
         if arabic:
@@ -65,7 +95,8 @@ class Engine:
         self.error = 0.0
         self.reference = None
         self.canvas = None
-        self.hidden = None
+        if background and not arabic:
+            READER.submit(templates)           # تسخين القوالب قبل ظهور الورقة
 
     # ------------------------------------------------------------------
     # التتبع: Lucas-Kanade + RANSAC
@@ -77,7 +108,10 @@ class Engine:
         2) findHomography مع RANSAC يتجاهل النقاط الشاذة (حركة يد مثلاً).
         3) نرفض التتبع إذا ضعف الدعم أو ارتفع خطأ الإسقاط (Reprojection Error).
         """
-        pts, status, err = cv.calcOpticalFlowPyrLK(self.prev, gray, self.points, None)
+        # تطبيع الإضاءة قبل التتبع: تغيّر سطوع مفاجئ (Auto Exposure) يوقف LK بدونه
+        prev_n = cv.normalize(self.prev, None, 0, 255, cv.NORM_MINMAX)
+        gray_n = cv.normalize(gray, None, 0, 255, cv.NORM_MINMAX)
+        pts, status, err = cv.calcOpticalFlowPyrLK(prev_n, gray_n, self.points, None)
         ok = (status.ravel() == 1) & (err.ravel() < 35)
         if ok.sum() < 12:
             return False
@@ -110,14 +144,31 @@ class Engine:
     # ------------------------------------------------------------------
     # القراءة والتصويت
     # ------------------------------------------------------------------
-    def recognize(self, mask):
+    def recognize(self, mask, mask_o=None):
         """يقرأ الشبكة بالدورانات الأربعة ويختار الاتجاه الصحيح.
 
         الاتجاه يُختار بعدد الكلمات التي وجدها البحث (وليس بالثقة وحدها)، لأن
         حروفاً مثل N S Z H O X تبدو متشابهة بعد التدوير 180 درجة.
         كل اتجاه يحتفظ بمتوسط درجات القراءات السابقة (Voting).
         """
-        self.history.append([self.reader(np.rot90(mask, k)) for k in range(4)])
+        self.history.append(self.read_turns(mask, mask_o))
+        self.finish(mask)
+
+    def read_turns(self, mask, mask_o=None):
+        """قراءة الدورانات الأربعة. إن وُجد mask_o (Otsu) ندمج القراءتين."""
+        if mask_o is None:
+            return [self.reader(np.rot90(mask, k)) for k in range(4)]
+        return [
+            0.5 * (self.reader(np.rot90(mask, k)) + self.reader(np.rot90(mask_o, k)))
+            for k in range(4)
+        ]
+
+    def read_both(self, mask, mask_o):
+        """قراءة واحدة مدمجة (Adaptive + Otsu) للتصويت بعد القفل."""
+        return 0.5 * (self.reader(mask) + self.reader(mask_o))
+
+    def finish(self, mask):
+        """يختار الاتجاه من القراءات المتجمعة ويبدأ التتبع."""
         options = []
         for k, votes in enumerate(zip(*self.history)):
             scores = np.mean(votes, axis=0)
@@ -131,9 +182,56 @@ class Engine:
         self.q = np.roll(self.q, -k, axis=0)       # نعيد ترتيب الزوايا حسب الدوران
         self.raw = np.roll(self.raw, -k, axis=0)
         self.r, self.c = self.scores.shape[:2]
-        self.reference = np.rot90(mask, k).copy()   # صورة مرجعية لكشف الحجب/التبديل
+        self.reference = smooth(np.rot90(mask, k).copy())   # مرجع لكشف الحجب/التبديل
+        self.ref_gray = None                                # مرجع الرمادي (ارتباط مقاوم للبلور/الوميض)
+        self.votes = [reading[k] for reading in self.history]
+        self.turn = k
         self.draw()
         self.state = "TRACK"
+
+    def collect(self):
+        """يستلم نتيجة القراءة من الخيط الخلفي إذا جهزت."""
+        if self.pending is None or not self.pending[0].done():
+            return
+        future, mask, patch = self.pending
+        self.pending = None
+        result = future.result()
+        if self.state == "TRACK":                    # صوت إضافي بالاتجاه المعتمد
+            self.votes.append(result)
+            self.scores = np.mean(self.votes, axis=0)
+            self.matches = (
+                free_paths(matrix(self.scores), self.words)
+                if self.free
+                else solve(self.scores, self.words)
+            )
+            self.draw()
+            return
+        self.history.append(result)
+        if len(self.history) >= 3 or self.clear_winner(result):
+            self.finish(mask)
+            self.light = cv.resize(
+                np.rot90(patch, self.turn).copy(), (self.c, self.r), interpolation=cv.INTER_AREA
+            )
+
+    def clear_winner(self, turns):
+        """اتجاه واحد يطابق 3 كلمات على الأقل ويتفوق بكلمتين: لا داعي لانتظار قراءات أخرى."""
+        if self.free:
+            return False
+        found = sorted(sum(map(bool, solve(s, self.words).values())) for s in turns)
+        return found[-1] >= 3 and found[-1] >= found[-2] + 2
+
+    def realign(self, gray):
+        """تصحيح الانجراف (Drift): نقارن زوايا التتبع بقياس مستقل من أماكن الحروف."""
+        q = align(gray, self.q, self.r, self.c, passes=1)
+        if q is None:
+            return
+        side = cv.arcLength(self.q, True) / (2 * (self.r + self.c))     # طول الخلية بالصورة
+        shift = q - self.q
+        self.drift = float(np.linalg.norm(shift, axis=1).mean())
+        if self.drift < 0.35 * side:
+            self.q += 0.6 * shift
+            self.raw += 0.6 * shift
+            self.refresh(gray)
 
     def draw(self):
         """يرسم طبقة الـ Overlay الشفافة بحجم الشبكة المصححة (تُعاد فقط عند تغيّر النتائج).
@@ -175,11 +273,14 @@ class Engine:
         a = perf_counter()
         if self.state == "LOST" or still:
             count = self.detections
-            self.__init__(self.words, self.free, self.arabic)
+            self.__init__(self.words, self.free, self.arabic, self.background)
             self.detections = count
         if self.state == "SEARCH":
             self.detections += 1
             found = detect(gray)
+            if not found and (still or self.detections % 2 == 0):
+                # محاولة أقوى للصور الصعبة (إضاءة ضعيفة/ضجيج/خلايا صغيرة)
+                found = detect(gray, hard=True)
             if found:
                 self.q, self.r, self.c = found
                 self.raw = self.q.copy()
@@ -193,12 +294,21 @@ class Engine:
         self.age += 1
         b = perf_counter()
         out = frame.copy()
+        if self.state not in ("SEARCH", "LOST"):
+            self.collect()
+            if (
+                self.state == "TRACK" and not self.arabic and self.age % 10 == 0
+                and self.hidden is not None and not self.hidden.any()
+            ):
+                self.realign(gray)
         if self.state in ("SEARCH", "LOST"):
             self.matches = {}
             self.times = [1000 * (a - t), 1000 * (b - a), 0, 0]
             return out
         patch, self.H = warp(gray, self.q, self.r, self.c)
-        mask = binary(patch)
+        was_track = self.state == "TRACK"
+        mask = ink(patch)
+        mask_o = None if (self.arabic or was_track) else ink_otsu(patch)
         self.hint = ""
         if self.state != "TRACK":
             self.wait += 1
@@ -211,8 +321,23 @@ class Engine:
                 limit = SHARP_MIN if self.wait < SHARP_PATIENCE else SHARP_RELAXED
                 if still or (sharp > limit and balanced):
                     self.state = "READ"
-                    if still or len(self.history) >= 2:
-                        self.recognize(mask)
+                    if not self.arabic and not self.history and self.pending is None:
+                        aligned = align(gray, self.q, self.r, self.c)
+                        if aligned is not None:
+                            self.q, self.raw = aligned, aligned.copy()
+                            self.refresh(gray)
+                            patch, self.H = warp(gray, self.q, self.r, self.c)
+                            mask = ink(patch)
+                            mask_o = None if self.arabic else ink_otsu(patch)
+                    if self.background and not still:
+                        if self.pending is None:
+                            self.pending = (
+                                READER.submit(self.read_turns, mask.copy(), None if mask_o is None else mask_o.copy()),
+                                mask.copy(),
+                                patch.copy(),
+                            )
+                    elif still or len(self.history) >= 2:
+                        self.recognize(mask, mask_o)
                         patch = warp(gray, self.q, self.r, self.c)[0]
                         self.light = cv.resize(
                             patch, (self.c, self.r), interpolation=cv.INTER_AREA
@@ -220,26 +345,51 @@ class Engine:
                         self.H = cv.getPerspectiveTransform(
                             self.q, corners(self.r, self.c)
                         )
-                        mask = self.reference
+                        mask = np.rot90(mask, self.turn).copy()
                     else:
-                        self.history.append(
-                            [self.reader(np.rot90(mask, k)) for k in range(4)]
-                        )
+                        self.history.append(self.read_turns(mask, mask_o))
                 else:
                     self.hint = "IMAGE TOO BLURRY: FIX FOCUS / MORE LIGHT"
             elif self.wait > 40:
                 self.hint = "HOLD THE PAPER STILL"
+        if self.state == "TRACK":
+            if not was_track:
+                mask = ink(patch)
+            if (
+                self.background and self.pending is None and len(self.votes) < MAX_VOTES
+                and self.age % 4 == 0 and self.stable >= 1
+                and self.hidden is not None and not self.hidden.any()
+                and cv.Laplacian(patch, cv.CV_32F).var() > SHARP_MIN
+            ):
+                if self.arabic:
+                    self.pending = (READER.submit(self.reader, mask.copy()), None, None)
+                else:
+                    self.pending = (
+                        READER.submit(self.read_both, mask.copy(), ink_otsu(patch)),
+                        None,
+                        None,
+                    )
         self.inverse = np.linalg.inv(self.H)
         d = perf_counter()
         if self.state == "TRACK":
             # نخفي الرسم عن الخلايا التي تغيّر حبرها أو غطّاها جسم داكن (يد/قلم)
-            diff = cv.absdiff(mask, self.reference)
+            diff = cv.absdiff(smooth(mask), self.reference)
             change = cv.resize(diff, (self.c, self.r), interpolation=cv.INTER_AREA)
             light = cv.resize(patch, (self.c, self.r), interpolation=cv.INTER_AREA)
             drop = self.light.astype(float) - light
-            self.hidden = (change > 32) | (drop - np.median(drop) > 48)
-            replaced = np.mean(change > 20) > 0.58          # ورقة جديدة بدل القديمة
-            if not still and (self.hidden.mean() > 0.47 or replaced):
+            covered = drop - np.median(drop) > 48            # جسم داكن فوق الورقة (يد/قلم)
+            self.hidden = (change > 32) | covered
+            # "ورقة جديدة" نقيسها بارتباط الرمادي (لا يتأثر بالبلور/الوميض/الضجيج)
+            if self.ref_gray is None:
+                self.ref_gray = cv.resize(patch, (self.c * 4, self.r * 4), interpolation=cv.INTER_AREA)
+            cur_gray = cv.resize(patch, (self.c * 4, self.r * 4), interpolation=cv.INTER_AREA)
+            ga = cur_gray.astype("f").ravel()
+            gb = self.ref_gray.astype("f").ravel()
+            ga -= ga.mean()
+            gb -= gb.mean()
+            corr = float((ga * gb).sum() / (np.linalg.norm(ga) * np.linalg.norm(gb) + 1e-6))
+            replaced = corr < 0.35                           # ورقة مختلفة أو اختفت
+            if not still and (covered.mean() > 0.47 or replaced):
                 self.state = "LOST"
                 self.matches = {}
             else:
@@ -278,6 +428,8 @@ class Engine:
             matches=self.matches,
             times_ms=self.times,
             flow_error_px=self.error,
+            grid_drift_px=self.drift,
+            votes=len(self.votes),
             detections=self.detections,
         )
         if self.state == "TRACK":
