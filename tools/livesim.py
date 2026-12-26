@@ -44,6 +44,16 @@ BANK = (
     "DRAGON CASTLE ROCKET VIOLIN TURTLE QUARTZ JUNGLE FABRIC HAMMER WIZARD ZEBRA"
 ).split()
 
+AR = "ابتثجحخدذرزسشصضطظعغفقكلمنهوي"
+ARABIC = False                                   # يُضبط من --arabic: كل الألواح عربية
+AR_CONFUSABLE = "بتثنيجحخسشصضطظعغفق"           # عائلات متشابهة بالجسم وتختلف بالنقاط
+AR_BANK = [w for w in (
+    "كتاب شمس قمر بيت بحر نجم مطر قلم ورق درس سفر مكتب باب نهر جبل نور ريح برد ثلج غيم رمل صخر شجر ورد زهر "
+    "عين قدم قلب عظم لسان شعر وجه سيف سهم درب دار حقل بذر قمح تمر عنب خوخ موز تين لوز جوز زيت ملح سكر لبن "
+    "جبن خبز ماء نار ظل ليل صبح فجر عصر حاسوب كاميرا مفتاح رسام طبيب طالب معلم دمشق حلب حمص حماة طرطوس "
+    "درعا ادلب سوريا اسماعيل محمد احمد خالد سعيد عمر علي حسن"
+).split() if all(ch in AR for ch in w)]
+
 
 # ----------------------------------------------------------------------------
 # 1) الخطوط
@@ -89,6 +99,36 @@ def font_pool():
     return pool
 
 
+def ar_font_pool():
+    """خطوط عربية متاحة: seen = موجودة بقوالب القارئ، unseen = لم يرها القارئ أبداً، variant = تشويه."""
+    pool = []
+    for name, kind in [
+        ("arial.ttf", "seen"), ("arialbd.ttf", "seen"), ("tahoma.ttf", "seen"), ("tahomabd.ttf", "seen"),
+        ("segoeui.ttf", "unseen"), ("segoeuib.ttf", "unseen"), ("calibri.ttf", "unseen"), ("calibrib.ttf", "unseen"),
+        ("times.ttf", "unseen"), ("timesbd.ttf", "unseen"), ("simpo.ttf", "unseen"), ("micross.ttf", "unseen"),
+        ("andlso.ttf", "odd"), ("majalla.ttf", "odd"), ("trado.ttf", "odd"),
+    ]:
+        spec = FontSpec(name, kind)
+        try:
+            spec.face(20)
+            pool.append(spec)
+        except OSError:
+            pass
+    pool += [
+        FontSpec("arialbd.ttf", "variant", shear=0.14), FontSpec("tahoma.ttf", "variant", weight=-1),
+        FontSpec("segoeuib.ttf", "variant", weight=1), FontSpec("DejaVuSans-Bold.ttf", "seen"),
+    ]
+    return [f for f in pool if _usable(f)]
+
+
+def _usable(spec):
+    try:
+        spec.face(20)
+        return True
+    except OSError:
+        return False
+
+
 _INK = {}
 
 
@@ -129,6 +169,7 @@ class Puzzle:
     font: FontSpec
     hard: bool
     seed: int
+    arabic: bool = False
 
     @property
     def G(self):
@@ -150,12 +191,12 @@ class Puzzle:
         return [[a, c], [b, c], [b, d], [a, d]]
 
 
-def place_words(rng, n, words):
+def place_words(rng, n, words, dirs=None):
     grid = [[None] * n for _ in range(n)]
     placed = []
     for w in words:
         for _ in range(800):
-            dr, dc = rng.choice(DIRS)
+            dr, dc = rng.choice(dirs or DIRS)
             r, c = rng.randrange(n), rng.randrange(n)
             cells = [(r + dr * i, c + dc * i) for i in range(len(w))]
             if all(0 <= a < n and 0 <= b < n and grid[a][b] in (None, w[i]) for i, (a, b) in enumerate(cells)):
@@ -166,17 +207,19 @@ def place_words(rng, n, words):
     return grid, placed
 
 
-def find_expected(truth, words):
+def find_expected(truth, words, arabic=False):
     from ar_wordsearch.search import solve
-    sc = np.eye(26)[[[ABC.index(x) for x in row] for row in truth]]
+    alpha = AR if arabic else ABC
+    sc = np.eye(len(alpha))[[[alpha.index(x) for x in row] for row in truth]]
     return {w for w, p in solve(sc, words).items() if p}
 
 
-def make_puzzle(seed, n=None, font=None, hard=None, words=None, landscape=None, pad=None):
+def make_puzzle(seed, n=None, font=None, hard=None, words=None, landscape=None, pad=None, arabic=None):
     """لوح جديد كامل: حروف، إطار، عنوان، قائمة كلمات، وحبر وورق بدرجات مختلفة."""
     rng = random.Random(seed)
+    arabic = ARABIC if arabic is None else arabic
     n = n or rng.randint(8, 16)
-    pool = [w for w in BANK if 3 <= len(w) <= n]
+    pool = [w for w in (AR_BANK if arabic else BANK) if 3 <= len(w) <= n]
     if words is None:
         chosen = rng.sample(pool, min(rng.randint(5, 10), len(pool)))
         absent = rng.sample([w for w in pool if w not in chosen], 1 + rng.randrange(2))
@@ -186,15 +229,16 @@ def make_puzzle(seed, n=None, font=None, hard=None, words=None, landscape=None, 
         fit = [w for w in listed if len(w) <= n]
         chosen = fit[: max(3, len(fit) - 2)]
     if font is None:
-        fonts = font_pool()
+        fonts = ar_font_pool() if arabic else font_pool()
         font = rng.choice([f for f in fonts if f.kind != "odd"] or fonts)
     hard = rng.random() < 0.4 if hard is None else hard
     landscape = rng.random() < 0.2 if landscape is None else landscape
-    grid, placed = place_words(rng, n, chosen)
+    grid, placed = place_words(rng, n, chosen, DIRS + [(0, -1)] * 4 if arabic else None)   # العربية غالباً يمين <- يسار
+    alpha, confusable = (AR, AR_CONFUSABLE) if arabic else (ABC, CONFUSABLE)
     for r in range(n):
         for c in range(n):
             if grid[r][c] is None:
-                grid[r][c] = rng.choice(CONFUSABLE if hard and rng.random() < 0.55 else ABC)
+                grid[r][c] = rng.choice(confusable if hard and rng.random() < 0.55 else alpha)
     truth = ["".join(row) for row in grid]
 
     PW, PH = (1754, 1240) if landscape else (1240, 1754)
@@ -215,11 +259,14 @@ def make_puzzle(seed, n=None, font=None, hard=None, words=None, landscape=None, 
     small = ImageFont.truetype(str(FONT_DIR / "LiberationSans-Regular.ttf"), 34)
     ybase = y0 + G + pad + fw + 50
     d.text((x0, ybase), "FIND THESE WORDS", ink, font=ImageFont.truetype(str(FONT_DIR / "LiberationSans-Bold.ttf"), 38))
+    if arabic:
+        from ar_wordsearch.arabic import arabic_font, shape
+        small = arabic_font("arial", 34)
     for i, w in enumerate(listed):
-        d.text((x0 + (i % 3) * 330, ybase + 60 + (i // 3) * 46), w, ink, font=small)
+        d.text((x0 + (i % 3) * 330, ybase + 60 + (i // 3) * 46), shape(w) if arabic else w, ink, font=small)
     page = np.array(im, np.float32)
 
-    px = int(cell * 0.78)
+    px = int(cell * (0.62 if arabic else 0.78))
     for r in range(n):
         for c in range(n):
             a = letter_ink(grid[r][c], font, px)
@@ -239,7 +286,7 @@ def make_puzzle(seed, n=None, font=None, hard=None, words=None, landscape=None, 
     for _ in range(3):
         pyramid.append(cv.resize(pyramid[-1], None, fx=0.5, fy=0.5, interpolation=cv.INTER_AREA))
     return Puzzle(page, pyramid, [np.ones(p.shape, "f") for p in pyramid], truth, listed,
-                  find_expected(truth, listed), n, cell, x0, y0, pad, fw, font, hard, seed)
+                  find_expected(truth, listed, arabic), n, cell, x0, y0, pad, fw, font, hard, seed, arabic)
 
 
 # ----------------------------------------------------------------------------
@@ -763,15 +810,20 @@ def main():
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--tag", default="report")
     ap.add_argument("--show", action="store_true", help="watch the virtual camera in a window")
+    ap.add_argument("--arabic", action="store_true", help="Arabic puzzles + Arabic reader")
     args = ap.parse_args()
     sys.path.insert(0, str(HERE))
     from ar_wordsearch.engine import Engine
 
-    def make(words):
-        return Engine(words, background=True)
+    global ARABIC
+    ARABIC = args.arabic
 
-    names = [n for n in args.only.split(",") if n] or (["still", "hand", "swap"] if args.quick else DYNAMIC)
-    count = 0 if args.only else (8 if args.quick else args.static)
+    def make(words):
+        return Engine(words, arabic=ARABIC, background=True)
+
+    names = [n for n in args.only.split(",") if n and n != "none"] or ([] if args.only == "none" else (
+        ["still", "hand", "swap"] if args.quick else DYNAMIC))
+    count = 8 if args.quick and args.static == 24 else args.static
     print("fonts available for new puzzles:", ", ".join(sorted({f.name for f in font_pool()})))
     static = static_batch(count, args.seed, make)
     dynamic = []

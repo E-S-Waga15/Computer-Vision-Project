@@ -1,0 +1,48 @@
+{
+ "static": [],
+ "dynamic": [
+  {
+   "scenario": "still",
+   "n": [
+    12
+   ],
+   "font": [
+    "tahoma.ttf"
+   ],
+   "pad": [
+    0.19
+   ],
+   "hard": [
+    true
+   ],
+   "frames": 42,
+   "end_state": "TRACK",
+   "lock_frame": 71,
+   "relock_frames": null,
+   "letters_at_lock": 0.7361111111111112,
+   "letters_final": 0.8055555555555556,
+   "words_found": 7,
+   "words_expected": 7,
+   "false_words": 1,
+   "lost": 0,
+   "detections": 1,
+   "ms_median": 102.96989999187645,
+   "ms_p95": 206.3694399970698,
+   "ms_max": 351.12629999639466,
+   "stalls_over_100ms": 25,
+   "dropped_frames": 106,
+   "center_err_mean": 0.12358780205249786,
+   "center_err_max": 0.12358780205249786,
+   "hand_leak": null,
+   "checks": {
+    "lock": false,
+    "letters": false,
+    "words": false,
+    "lost": true,
+    "stall": false,
+    "center": true
+   },
+   "ok": false
+  }
+ ]
+}

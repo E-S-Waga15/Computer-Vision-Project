@@ -1,0 +1,1181 @@
+{
+ "static": [
+  {
+   "scenario": "static",
+   "n": [
+    14
+   ],
+   "font": [
+    "DejaVuSans-Bold.ttf"
+   ],
+   "pad": [
+    0.18
+   ],
+   "hard": [
+    false
+   ],
+   "frames": 18,
+   "end_state": "TRACK",
+   "lock_frame": 79,
+   "relock_frames": null,
+   "letters_at_lock": 0.4744897959183674,
+   "letters_final": 0.4744897959183674,
+   "words_found": 5,
+   "words_expected": 10,
+   "false_words": 1,
+   "lost": 0,
+   "detections": 1,
+   "ms_median": 142.20339999883436,
+   "ms_p95": 295.5823750075065,
+   "ms_max": 531.1109999893233,
+   "stalls_over_100ms": 18,
+   "dropped_frames": 62,
+   "center_err_mean": null,
+   "center_err_max": null,
+   "hand_leak": null,
+   "checks": {
+    "lock": false,
+    "letters": false,
+    "words": false,
+    "lost": true,
+    "stall": false,
+    "center": true
+   },
+   "ok": false,
+   "cell_px": 31.5,
+   "tilt": 30.1,
+   "light": 0.64,
+   "noise": 8.1,
+   "blur": 1.3,
+   "kind": "seen"
+  },
+  {
+   "scenario": "static",
+   "n": [
+    8
+   ],
+   "font": [
+    "arial.ttf"
+   ],
+   "pad": [
+    0.26
+   ],
+   "hard": [
+    false
+   ],
+   "frames": 25,
+   "end_state": "TRACK",
+   "lock_frame": 18,
+   "relock_frames": null,
+   "letters_at_lock": 0.671875,
+   "letters_final": 0.671875,
+   "words_found": 4,
+   "words_expected": 6,
+   "false_words": 0,
+   "lost": 0,
+   "detections": 1,
+   "ms_median": 103.50070000276901,
+   "ms_p95": 190.57994000031607,
+   "ms_max": 271.9197999977041,
+   "stalls_over_100ms": 13,
+   "dropped_frames": 55,
+   "center_err_mean": 0.05031119162837664,
+   "center_err_max": 0.050375066697597504,
+   "hand_leak": null,
+   "checks": {
+    "lock": true,
+    "letters": false,
+    "words": false,
+    "lost": true,
+    "stall": false,
+    "center": true
+   },
+   "ok": false,
+   "cell_px": 40.3,
+   "tilt": 2.6,
+   "light": 0.92,
+   "noise": 4.0,
+   "blur": 1.3,
+   "kind": "seen"
+  },
+  {
+   "scenario": "static",
+   "n": [
+    16
+   ],
+   "font": [
+    "calibrib.ttf"
+   ],
+   "pad": [
+    0.04
+   ],
+   "hard": [
+    false
+   ],
+   "frames": 10,
+   "end_state": "TRACK",
+   "lock_frame": 70,
+   "relock_frames": null,
+   "letters_at_lock": 0.66015625,
+   "letters_final": 0.66015625,
+   "words_found": 6,
+   "words_expected": 9,
+   "false_words": 0,
+   "lost": 0,
+   "detections": 1,
+   "ms_median": 277.1801499911817,
+   "ms_p95": 755.300230001739,
+   "ms_max": 1062.458800006425,
+   "stalls_over_100ms": 10,
+   "dropped_frames": 61,
+   "center_err_mean": 0.0330212377011776,
+   "center_err_max": 0.0330212377011776,
+   "hand_leak": null,
+   "checks": {
+    "lock": false,
+    "letters": false,
+    "words": false,
+    "lost": true,
+    "stall": false,
+    "center": true
+   },
+   "ok": false,
+   "cell_px": 32.6,
+   "tilt": 19.0,
+   "light": 0.52,
+   "noise": 8.3,
+   "blur": 0.0,
+   "kind": "unseen"
+  },
+  {
+   "scenario": "static",
+   "n": [
+    15
+   ],
+   "font": [
+    "segoeuib.ttf"
+   ],
+   "pad": [
+    0.12
+   ],
+   "hard": [
+    false
+   ],
+   "frames": 10,
+   "end_state": "TRACK",
+   "lock_frame": 60,
+   "relock_frames": null,
+   "letters_at_lock": 0.5822222222222222,
+   "letters_final": 0.5822222222222222,
+   "words_found": 8,
+   "words_expected": 9,
+   "false_words": 0,
+   "lost": 0,
+   "detections": 1,
+   "ms_median": 223.88520001550205,
+   "ms_p95": 771.5433899895281,
+   "ms_max": 1094.7197999921627,
+   "stalls_over_100ms": 9,
+   "dropped_frames": 51,
+   "center_err_mean": 0.13677553832530975,
+   "center_err_max": 0.13677553832530975,
+   "hand_leak": null,
+   "checks": {
+    "lock": false,
+    "letters": false,
+    "words": false,
+    "lost": true,
+    "stall": false,
+    "center": true
+   },
+   "ok": false,
+   "cell_px": 31.9,
+   "tilt": 16.2,
+   "light": 0.7,
+   "noise": 8.0,
+   "blur": 0.0,
+   "kind": "variant"
+  },
+  {
+   "scenario": "static",
+   "n": [
+    14
+   ],
+   "font": [
+    "micross.ttf"
+   ],
+   "pad": [
+    0.06
+   ],
+   "hard": [
+    true
+   ],
+   "frames": 12,
+   "end_state": "TRACK",
+   "lock_frame": 54,
+   "relock_frames": null,
+   "letters_at_lock": 0.5561224489795918,
+   "letters_final": 0.5561224489795918,
+   "words_found": 4,
+   "words_expected": 5,
+   "false_words": 0,
+   "lost": 0,
+   "detections": 1,
+   "ms_median": 213.2877499971073,
+   "ms_p95": 463.52469499252027,
+   "ms_max": 572.5176999985706,
+   "stalls_over_100ms": 10,
+   "dropped_frames": 62,
+   "center_err_mean": null,
+   "center_err_max": null,
+   "hand_leak": null,
+   "checks": {
+    "lock": false,
+    "letters": false,
+    "words": false,
+    "lost": true,
+    "stall": false,
+    "center": true
+   },
+   "ok": false,
+   "cell_px": 29.8,
+   "tilt": 43.9,
+   "light": 0.83,
+   "noise": 8.6,
+   "blur": 0.6,
+   "kind": "unseen"
+  },
+  {
+   "scenario": "static",
+   "n": [
+    15
+   ],
+   "font": [
+    "micross.ttf"
+   ],
+   "pad": [
+    0.27
+   ],
+   "hard": [
+    false
+   ],
+   "frames": 10,
+   "end_state": "TRACK",
+   "lock_frame": 60,
+   "relock_frames": null,
+   "letters_at_lock": 0.49333333333333335,
+   "letters_final": 0.49333333333333335,
+   "words_found": 4,
+   "words_expected": 8,
+   "false_words": 1,
+   "lost": 0,
+   "detections": 1,
+   "ms_median": 243.5300999932224,
+   "ms_p95": 551.8687599993424,
+   "ms_max": 710.9334999986459,
+   "stalls_over_100ms": 10,
+   "dropped_frames": 51,
+   "center_err_mean": 0.07996486127376556,
+   "center_err_max": 0.07996486127376556,
+   "hand_leak": null,
+   "checks": {
+    "lock": false,
+    "letters": false,
+    "words": false,
+    "lost": true,
+    "stall": false,
+    "center": true
+   },
+   "ok": false,
+   "cell_px": 31.5,
+   "tilt": 40.6,
+   "light": 0.93,
+   "noise": 9.3,
+   "blur": 0.9,
+   "kind": "unseen"
+  },
+  {
+   "scenario": "static",
+   "n": [
+    13
+   ],
+   "font": [
+    "timesbd.ttf"
+   ],
+   "pad": [
+    0.14
+   ],
+   "hard": [
+    false
+   ],
+   "frames": 16,
+   "end_state": "TRACK",
+   "lock_frame": 43,
+   "relock_frames": null,
+   "letters_at_lock": 0.8284023668639053,
+   "letters_final": 0.8402366863905325,
+   "words_found": 5,
+   "words_expected": 5,
+   "false_words": 0,
+   "lost": 0,
+   "detections": 1,
+   "ms_median": 146.59155000117607,
+   "ms_p95": 311.6914499842096,
+   "ms_max": 483.3933000045363,
+   "stalls_over_100ms": 13,
+   "dropped_frames": 64,
+   "center_err_mean": 0.048491861671209335,
+   "center_err_max": 0.048491861671209335,
+   "hand_leak": null,
+   "checks": {
+    "lock": true,
+    "letters": false,
+    "words": true,
+    "lost": true,
+    "stall": false,
+    "center": true
+   },
+   "ok": false,
+   "cell_px": 27.7,
+   "tilt": 10.3,
+   "light": 0.96,
+   "noise": 6.5,
+   "blur": 0.0,
+   "kind": "unseen"
+  },
+  {
+   "scenario": "static",
+   "n": [
+    8
+   ],
+   "font": [
+    "arialbd.ttf"
+   ],
+   "pad": [
+    0.05
+   ],
+   "hard": [
+    false
+   ],
+   "frames": 12,
+   "end_state": "TRACK",
+   "lock_frame": 37,
+   "relock_frames": null,
+   "letters_at_lock": 0.828125,
+   "letters_final": 0.828125,
+   "words_found": 8,
+   "words_expected": 9,
+   "false_words": 2,
+   "lost": 0,
+   "detections": 1,
+   "ms_median": 200.719750020653,
+   "ms_p95": 420.0562100100796,
+   "ms_max": 447.39330001175404,
+   "stalls_over_100ms": 12,
+   "dropped_frames": 65,
+   "center_err_mean": null,
+   "center_err_max": null,
+   "hand_leak": null,
+   "checks": {
+    "lock": true,
+    "letters": false,
+    "words": false,
+    "lost": true,
+    "stall": false,
+    "center": true
+   },
+   "ok": false,
+   "cell_px": 42.0,
+   "tilt": 36.0,
+   "light": 0.94,
+   "noise": 11.2,
+   "blur": 0.6,
+   "kind": "seen"
+  },
+  {
+   "scenario": "static",
+   "n": [
+    16
+   ],
+   "font": [
+    "DejaVuSans-Bold.ttf"
+   ],
+   "pad": [
+    0.27
+   ],
+   "hard": [
+    true
+   ],
+   "frames": 9,
+   "end_state": "READ",
+   "lock_frame": null,
+   "relock_frames": null,
+   "letters_at_lock": null,
+   "letters_final": null,
+   "words_found": 0,
+   "words_expected": 8,
+   "false_words": 0,
+   "lost": 0,
+   "detections": 1,
+   "ms_median": 345.903300010832,
+   "ms_p95": 423.83116001146846,
+   "ms_max": 449.70460000331514,
+   "stalls_over_100ms": 9,
+   "dropped_frames": 60,
+   "center_err_mean": null,
+   "center_err_max": null,
+   "hand_leak": null,
+   "checks": {
+    "lock": false,
+    "letters": false,
+    "words": false,
+    "lost": true,
+    "stall": false,
+    "center": true
+   },
+   "ok": false,
+   "cell_px": 27.7,
+   "tilt": 43.1,
+   "light": 0.84,
+   "noise": 13.2,
+   "blur": 0.0,
+   "kind": "seen"
+  },
+  {
+   "scenario": "static",
+   "n": [
+    10
+   ],
+   "font": [
+    "times.ttf"
+   ],
+   "pad": [
+    0.05
+   ],
+   "hard": [
+    true
+   ],
+   "frames": 21,
+   "end_state": "TRACK",
+   "lock_frame": 65,
+   "relock_frames": null,
+   "letters_at_lock": 0.4,
+   "letters_final": 0.44,
+   "words_found": 1,
+   "words_expected": 5,
+   "false_words": 0,
+   "lost": 0,
+   "detections": 1,
+   "ms_median": 117.08130000624806,
+   "ms_p95": 224.72810000181198,
+   "ms_max": 244.73750000470318,
+   "stalls_over_100ms": 15,
+   "dropped_frames": 57,
+   "center_err_mean": null,
+   "center_err_max": null,
+   "hand_leak": null,
+   "checks": {
+    "lock": false,
+    "letters": false,
+    "words": false,
+    "lost": true,
+    "stall": true,
+    "center": true
+   },
+   "ok": false,
+   "cell_px": 23.0,
+   "tilt": 21.9,
+   "light": 0.74,
+   "noise": 13.1,
+   "blur": 0.6,
+   "kind": "unseen"
+  },
+  {
+   "scenario": "static",
+   "n": [
+    11
+   ],
+   "font": [
+    "arialbd.ttf"
+   ],
+   "pad": [
+    0.18
+   ],
+   "hard": [
+    false
+   ],
+   "frames": 9,
+   "end_state": "TRACK",
+   "lock_frame": 47,
+   "relock_frames": null,
+   "letters_at_lock": 0.6198347107438017,
+   "letters_final": 0.6776859504132231,
+   "words_found": 8,
+   "words_expected": 9,
+   "false_words": 1,
+   "lost": 0,
+   "detections": 1,
+   "ms_median": 292.8486000164412,
+   "ms_p95": 510.54857999552036,
+   "ms_max": 557.2530999779701,
+   "stalls_over_100ms": 9,
+   "dropped_frames": 68,
+   "center_err_mean": null,
+   "center_err_max": null,
+   "hand_leak": null,
+   "checks": {
+    "lock": true,
+    "letters": false,
+    "words": false,
+    "lost": true,
+    "stall": false,
+    "center": true
+   },
+   "ok": false,
+   "cell_px": 36.8,
+   "tilt": 38.5,
+   "light": 0.5,
+   "noise": 7.8,
+   "blur": 0.6,
+   "kind": "variant"
+  },
+  {
+   "scenario": "static",
+   "n": [
+    13
+   ],
+   "font": [
+    "segoeuib.ttf"
+   ],
+   "pad": [
+    0.24
+   ],
+   "hard": [
+    false
+   ],
+   "frames": 9,
+   "end_state": "TRACK",
+   "lock_frame": 58,
+   "relock_frames": null,
+   "letters_at_lock": 0.35502958579881655,
+   "letters_final": 0.35502958579881655,
+   "words_found": 3,
+   "words_expected": 7,
+   "false_words": 1,
+   "lost": 0,
+   "detections": 1,
+   "ms_median": 221.20050000376068,
+   "ms_p95": 612.8891399945131,
+   "ms_max": 732.5700999936089,
+   "stalls_over_100ms": 9,
+   "dropped_frames": 50,
+   "center_err_mean": null,
+   "center_err_max": null,
+   "hand_leak": null,
+   "checks": {
+    "lock": false,
+    "letters": false,
+    "words": false,
+    "lost": true,
+    "stall": false,
+    "center": true
+   },
+   "ok": false,
+   "cell_px": 28.3,
+   "tilt": 1.4,
+   "light": 0.69,
+   "noise": 11.6,
+   "blur": 1.3,
+   "kind": "variant"
+  },
+  {
+   "scenario": "static",
+   "n": [
+    13
+   ],
+   "font": [
+    "segoeui.ttf"
+   ],
+   "pad": [
+    0.29
+   ],
+   "hard": [
+    false
+   ],
+   "frames": 11,
+   "end_state": "READ",
+   "lock_frame": null,
+   "relock_frames": null,
+   "letters_at_lock": null,
+   "letters_final": null,
+   "words_found": 0,
+   "words_expected": 6,
+   "false_words": 0,
+   "lost": 0,
+   "detections": 1,
+   "ms_median": 292.8175000124611,
+   "ms_p95": 440.009949990781,
+   "ms_max": 503.404999995837,
+   "stalls_over_100ms": 10,
+   "dropped_frames": 68,
+   "center_err_mean": null,
+   "center_err_max": null,
+   "hand_leak": null,
+   "checks": {
+    "lock": false,
+    "letters": false,
+    "words": false,
+    "lost": true,
+    "stall": false,
+    "center": true
+   },
+   "ok": false,
+   "cell_px": 27.5,
+   "tilt": 6.5,
+   "light": 0.47,
+   "noise": 5.8,
+   "blur": 1.3,
+   "kind": "unseen"
+  },
+  {
+   "scenario": "static",
+   "n": [
+    15
+   ],
+   "font": [
+    "arial.ttf"
+   ],
+   "pad": [
+    0.06
+   ],
+   "hard": [
+    false
+   ],
+   "frames": 11,
+   "end_state": "TRACK",
+   "lock_frame": 70,
+   "relock_frames": null,
+   "letters_at_lock": 0.5466666666666666,
+   "letters_final": 0.5466666666666666,
+   "words_found": 5,
+   "words_expected": 7,
+   "false_words": 0,
+   "lost": 0,
+   "detections": 1,
+   "ms_median": 246.77189998328686,
+   "ms_p95": 567.3100000130944,
+   "ms_max": 761.9423000141978,
+   "stalls_over_100ms": 11,
+   "dropped_frames": 60,
+   "center_err_mean": 0.07776999894827029,
+   "center_err_max": 0.07776999894827029,
+   "hand_leak": null,
+   "checks": {
+    "lock": false,
+    "letters": false,
+    "words": false,
+    "lost": true,
+    "stall": false,
+    "center": true
+   },
+   "ok": false,
+   "cell_px": 32.1,
+   "tilt": 34.5,
+   "light": 0.85,
+   "noise": 12.2,
+   "blur": 0.6,
+   "kind": "seen"
+  },
+  {
+   "scenario": "static",
+   "n": [
+    16
+   ],
+   "font": [
+    "times.ttf"
+   ],
+   "pad": [
+    0.19
+   ],
+   "hard": [
+    false
+   ],
+   "frames": 12,
+   "end_state": "READ",
+   "lock_frame": null,
+   "relock_frames": null,
+   "letters_at_lock": null,
+   "letters_final": null,
+   "words_found": 0,
+   "words_expected": 5,
+   "false_words": 0,
+   "lost": 0,
+   "detections": 1,
+   "ms_median": 274.555900003179,
+   "ms_p95": 400.64385499572376,
+   "ms_max": 446.91749999765307,
+   "stalls_over_100ms": 11,
+   "dropped_frames": 67,
+   "center_err_mean": null,
+   "center_err_max": null,
+   "hand_leak": null,
+   "checks": {
+    "lock": false,
+    "letters": false,
+    "words": false,
+    "lost": true,
+    "stall": false,
+    "center": true
+   },
+   "ok": false,
+   "cell_px": 32.4,
+   "tilt": 10.8,
+   "light": 0.69,
+   "noise": 13.7,
+   "blur": 0.6,
+   "kind": "unseen"
+  },
+  {
+   "scenario": "static",
+   "n": [
+    9
+   ],
+   "font": [
+    "tahoma.ttf"
+   ],
+   "pad": [
+    0.09
+   ],
+   "hard": [
+    false
+   ],
+   "frames": 10,
+   "end_state": "READ",
+   "lock_frame": null,
+   "relock_frames": null,
+   "letters_at_lock": null,
+   "letters_final": null,
+   "words_found": 0,
+   "words_expected": 7,
+   "false_words": 0,
+   "lost": 0,
+   "detections": 1,
+   "ms_median": 289.48209999362007,
+   "ms_p95": 597.1995799933208,
+   "ms_max": 732.5350999890361,
+   "stalls_over_100ms": 8,
+   "dropped_frames": 70,
+   "center_err_mean": null,
+   "center_err_max": null,
+   "hand_leak": null,
+   "checks": {
+    "lock": false,
+    "letters": false,
+    "words": false,
+    "lost": true,
+    "stall": false,
+    "center": true
+   },
+   "ok": false,
+   "cell_px": 20.9,
+   "tilt": 13.5,
+   "light": 0.72,
+   "noise": 10.9,
+   "blur": 1.3,
+   "kind": "variant"
+  },
+  {
+   "scenario": "static",
+   "n": [
+    13
+   ],
+   "font": [
+    "segoeuib.ttf"
+   ],
+   "pad": [
+    0.29
+   ],
+   "hard": [
+    false
+   ],
+   "frames": 8,
+   "end_state": "TRACK",
+   "lock_frame": 67,
+   "relock_frames": null,
+   "letters_at_lock": 0.7159763313609467,
+   "letters_final": 0.7159763313609467,
+   "words_found": 5,
+   "words_expected": 10,
+   "false_words": 0,
+   "lost": 0,
+   "detections": 1,
+   "ms_median": 370.5593000195222,
+   "ms_p95": 782.0568799987084,
+   "ms_max": 961.5442999929655,
+   "stalls_over_100ms": 8,
+   "dropped_frames": 60,
+   "center_err_mean": null,
+   "center_err_max": null,
+   "hand_leak": null,
+   "checks": {
+    "lock": false,
+    "letters": false,
+    "words": false,
+    "lost": true,
+    "stall": false,
+    "center": true
+   },
+   "ok": false,
+   "cell_px": 28.2,
+   "tilt": 17.6,
+   "light": 0.76,
+   "noise": 10.1,
+   "blur": 0.0,
+   "kind": "unseen"
+  },
+  {
+   "scenario": "static",
+   "n": [
+    15
+   ],
+   "font": [
+    "DejaVuSans-Bold.ttf"
+   ],
+   "pad": [
+    0.19
+   ],
+   "hard": [
+    false
+   ],
+   "frames": 9,
+   "end_state": "READ",
+   "lock_frame": null,
+   "relock_frames": null,
+   "letters_at_lock": null,
+   "letters_final": null,
+   "words_found": 0,
+   "words_expected": 10,
+   "false_words": 0,
+   "lost": 0,
+   "detections": 1,
+   "ms_median": 306.3503000012133,
+   "ms_p95": 494.2245399986859,
+   "ms_max": 548.8808999944013,
+   "stalls_over_100ms": 9,
+   "dropped_frames": 68,
+   "center_err_mean": null,
+   "center_err_max": null,
+   "hand_leak": null,
+   "checks": {
+    "lock": false,
+    "letters": false,
+    "words": false,
+    "lost": true,
+    "stall": false,
+    "center": true
+   },
+   "ok": false,
+   "cell_px": 31.5,
+   "tilt": 28.6,
+   "light": 0.5,
+   "noise": 6.4,
+   "blur": 0.9,
+   "kind": "seen"
+  },
+  {
+   "scenario": "static",
+   "n": [
+    14
+   ],
+   "font": [
+    "segoeuib.ttf"
+   ],
+   "pad": [
+    0.25
+   ],
+   "hard": [
+    true
+   ],
+   "frames": 12,
+   "end_state": "TRACK",
+   "lock_frame": 78,
+   "relock_frames": null,
+   "letters_at_lock": 0.5153061224489796,
+   "letters_final": 0.5153061224489796,
+   "words_found": 5,
+   "words_expected": 10,
+   "false_words": 1,
+   "lost": 0,
+   "detections": 4,
+   "ms_median": 244.50405001698527,
+   "ms_p95": 627.6235450030068,
+   "ms_max": 904.6388000133447,
+   "stalls_over_100ms": 12,
+   "dropped_frames": 67,
+   "center_err_mean": null,
+   "center_err_max": null,
+   "hand_leak": null,
+   "checks": {
+    "lock": false,
+    "letters": false,
+    "words": false,
+    "lost": true,
+    "stall": false,
+    "center": true
+   },
+   "ok": false,
+   "cell_px": 29.0,
+   "tilt": 34.7,
+   "light": 0.82,
+   "noise": 11.7,
+   "blur": 0.9,
+   "kind": "unseen"
+  },
+  {
+   "scenario": "static",
+   "n": [
+    8
+   ],
+   "font": [
+    "times.ttf"
+   ],
+   "pad": [
+    0.2
+   ],
+   "hard": [
+    true
+   ],
+   "frames": 11,
+   "end_state": "TRACK",
+   "lock_frame": 79,
+   "relock_frames": null,
+   "letters_at_lock": 0.265625,
+   "letters_final": 0.265625,
+   "words_found": 0,
+   "words_expected": 7,
+   "false_words": 0,
+   "lost": 0,
+   "detections": 2,
+   "ms_median": 255.69809999433346,
+   "ms_p95": 372.6559000060661,
+   "ms_max": 378.82800001534633,
+   "stalls_over_100ms": 11,
+   "dropped_frames": 69,
+   "center_err_mean": null,
+   "center_err_max": null,
+   "hand_leak": null,
+   "checks": {
+    "lock": false,
+    "letters": false,
+    "words": false,
+    "lost": true,
+    "stall": false,
+    "center": true
+   },
+   "ok": false,
+   "cell_px": 19.0,
+   "tilt": 9.6,
+   "light": 0.7,
+   "noise": 13.8,
+   "blur": 0.6,
+   "kind": "unseen"
+  },
+  {
+   "scenario": "static",
+   "n": [
+    9
+   ],
+   "font": [
+    "micross.ttf"
+   ],
+   "pad": [
+    0.23
+   ],
+   "hard": [
+    false
+   ],
+   "frames": 14,
+   "end_state": "SEARCH",
+   "lock_frame": null,
+   "relock_frames": null,
+   "letters_at_lock": null,
+   "letters_final": null,
+   "words_found": 0,
+   "words_expected": 5,
+   "false_words": 0,
+   "lost": 0,
+   "detections": 14,
+   "ms_median": 216.35524999874178,
+   "ms_p95": 258.64225500408793,
+   "ms_max": 267.4284999957308,
+   "stalls_over_100ms": 14,
+   "dropped_frames": 66,
+   "center_err_mean": null,
+   "center_err_max": null,
+   "hand_leak": null,
+   "checks": {
+    "lock": false,
+    "letters": false,
+    "words": false,
+    "lost": true,
+    "stall": false,
+    "center": true
+   },
+   "ok": false,
+   "cell_px": 21.2,
+   "tilt": 20.8,
+   "light": 0.55,
+   "noise": 11.6,
+   "blur": 0.9,
+   "kind": "unseen"
+  },
+  {
+   "scenario": "static",
+   "n": [
+    16
+   ],
+   "font": [
+    "segoeuib.ttf"
+   ],
+   "pad": [
+    0.21
+   ],
+   "hard": [
+    true
+   ],
+   "frames": 11,
+   "end_state": "READ",
+   "lock_frame": null,
+   "relock_frames": null,
+   "letters_at_lock": null,
+   "letters_final": null,
+   "words_found": 0,
+   "words_expected": 9,
+   "false_words": 0,
+   "lost": 0,
+   "detections": 2,
+   "ms_median": 217.2742999973707,
+   "ms_p95": 364.79884998698253,
+   "ms_max": 375.1748999929987,
+   "stalls_over_100ms": 11,
+   "dropped_frames": 64,
+   "center_err_mean": null,
+   "center_err_max": null,
+   "hand_leak": null,
+   "checks": {
+    "lock": false,
+    "letters": false,
+    "words": false,
+    "lost": true,
+    "stall": false,
+    "center": true
+   },
+   "ok": false,
+   "cell_px": 32.9,
+   "tilt": 8.0,
+   "light": 0.59,
+   "noise": 7.5,
+   "blur": 1.3,
+   "kind": "variant"
+  },
+  {
+   "scenario": "static",
+   "n": [
+    10
+   ],
+   "font": [
+    "DejaVuSans-Bold.ttf"
+   ],
+   "pad": [
+    0.22
+   ],
+   "hard": [
+    false
+   ],
+   "frames": 12,
+   "end_state": "TRACK",
+   "lock_frame": 40,
+   "relock_frames": null,
+   "letters_at_lock": 0.66,
+   "letters_final": 0.64,
+   "words_found": 6,
+   "words_expected": 8,
+   "false_words": 1,
+   "lost": 0,
+   "detections": 1,
+   "ms_median": 216.92894998705015,
+   "ms_p95": 431.1553100022137,
+   "ms_max": 544.9886999849696,
+   "stalls_over_100ms": 12,
+   "dropped_frames": 66,
+   "center_err_mean": 0.08171529322862625,
+   "center_err_max": 0.08171529322862625,
+   "hand_leak": null,
+   "checks": {
+    "lock": true,
+    "letters": false,
+    "words": false,
+    "lost": true,
+    "stall": false,
+    "center": true
+   },
+   "ok": false,
+   "cell_px": 21.7,
+   "tilt": 41.9,
+   "light": 0.9,
+   "noise": 9.0,
+   "blur": 0.0,
+   "kind": "seen"
+  },
+  {
+   "scenario": "static",
+   "n": [
+    15
+   ],
+   "font": [
+    "tahoma.ttf"
+   ],
+   "pad": [
+    0.09
+   ],
+   "hard": [
+    false
+   ],
+   "frames": 10,
+   "end_state": "TRACK",
+   "lock_frame": 46,
+   "relock_frames": null,
+   "letters_at_lock": 0.52,
+   "letters_final": 0.52,
+   "words_found": 8,
+   "words_expected": 10,
+   "false_words": 0,
+   "lost": 0,
+   "detections": 1,
+   "ms_median": 204.26919998135418,
+   "ms_p95": 751.3836150013949,
+   "ms_max": 1170.556500001112,
+   "stalls_over_100ms": 9,
+   "dropped_frames": 37,
+   "center_err_mean": null,
+   "center_err_max": null,
+   "hand_leak": null,
+   "checks": {
+    "lock": true,
+    "letters": false,
+    "words": false,
+    "lost": true,
+    "stall": false,
+    "center": true
+   },
+   "ok": false,
+   "cell_px": 31.7,
+   "tilt": 20.3,
+   "light": 0.68,
+   "noise": 3.0,
+   "blur": 1.3,
+   "kind": "seen"
+  }
+ ],
+ "dynamic": []
+}
