@@ -55,14 +55,6 @@ It ships with two interfaces: a polished **PySide6 desktop app** (`app.py`) and 
 
 ![Live camera tracking with AR overlay, pipeline state and analytics](assets/live-tracking.jpg)
 
-### Solved puzzle — 8 of 9 words found (ROBOT is intentionally absent)
-
-![Solved word-search puzzle with colored overlays](results/example_1.png)
-
-### Tracking under rotation and occlusion
-
-![AR overlay tracking a rotated, partially covered sheet](results/occlusion.png)
-
 ## How It Works
 
 | Stage | What happens | Module |
