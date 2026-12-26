@@ -774,6 +774,7 @@ class WorkPage(QWidget):
         self.word_list.setVerticalScrollMode(QAbstractItemView.ScrollPerPixel)
         self.word_list.setUniformItemSizes(True)
         self.word_list.setSelectionMode(QAbstractItemView.NoSelection)
+        self.word_list.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Ignored)
         wl.addWidget(self.word_list, 1)
         self.free = QCheckBox("Free-path words (Wasla / B2)")
         wl.addWidget(self.free)
