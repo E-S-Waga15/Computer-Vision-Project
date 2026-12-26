@@ -52,6 +52,14 @@ It ships with two interfaces: a polished **PySide6 desktop app** (`app.py`) and 
 
 ## Screenshots
 
+### Main Interface
+
+![AR Word Search desktop app home screen](assets/app-home.jpg)
+
+### Live Camera Tracking
+
+![Live camera tracking with AR overlay, pipeline state and analytics](assets/live-tracking.jpg)
+
 ### Solved puzzle — 8 of 9 words found (ROBOT is intentionally absent)
 
 ![Solved word-search puzzle with colored overlays](results/example_1.png)
@@ -119,6 +127,7 @@ Computer-Vision-Project/
 │   ├── make_puzzle.cmd           # Generate a printable sheet
 │   ├── OpenPuzzle.cmd            # Pick one puzzle image/video
 │   └── test_all.cmd              # Unit tests + T6 comparison
+├── assets/                       # README screenshots (app home, live tracking)
 ├── docs/
 │   ├── GUIDE_AR.md               # Full Arabic run/repair guide
 │   └── AI_LOG.md                 # AI-assistance log for the course
