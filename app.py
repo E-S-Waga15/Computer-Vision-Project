@@ -7,7 +7,7 @@ Work screen -> live video in the middle (the AR lines are drawn on the paper its
 Everything is processed live on a worker thread, frame by frame. The UI always shows the
 newest frame only (no queue, no lag), and there are no "snapshots" in the loop.
 
-Run:  python app.py        (or run_app.cmd)
+Run:  python app.py        (or scripts/windows/run_app.cmd)
 """
 import sys
 import time
